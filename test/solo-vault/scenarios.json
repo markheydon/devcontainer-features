@@ -1,0 +1,10 @@
+{
+  "install_pinned_version": {
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+    "features": {
+      "solo-vault": {
+        "version": "1.0.0"
+      }
+    }
+  }
+}

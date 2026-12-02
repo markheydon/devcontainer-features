@@ -145,6 +145,40 @@ jobs:
         run: |
           devcontainer exec --workspace-folder . bash test/solo-vault/test.sh
 
+  test-solo-vault-pin:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Create test devcontainer.json
+        run: |
+          SYNC_PIN="$(tr -d '[:space:]' < test/solo-vault/sync-target-version.txt)"
+          mkdir -p .devcontainer
+          cat > .devcontainer/devcontainer.json << EOF
+          {
+            "name": "Test Solo Vault pinned version",
+            "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+            "features": {
+              "ghcr.io/${{ github.repository_owner }}/devcontainer-features/solo-vault:latest": {
+                "version": "${SYNC_PIN}"
+              }
+            }
+          }
+          EOF
+
+      - name: Install Dev Container CLI
+        run: npm install -g @devcontainers/cli
+
+      - name: Start dev container
+        run: devcontainer up --workspace-folder .
+
+      - name: Run container and verify pinned install
+        run: |
+          devcontainer exec --workspace-folder . bash test/solo-vault/install_pinned_version.sh
+
   test-aspire-cli-sync:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest

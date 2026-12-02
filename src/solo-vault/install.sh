@@ -26,6 +26,10 @@ container_user_name() {
         printf '%s' "vscode"
         return 0
     fi
+    if id -u node >/dev/null 2>&1; then
+        printf '%s' "node"
+        return 0
+    fi
     return 1
 }
 
@@ -116,7 +120,7 @@ github_release_json() {
 resolve_release_tag() {
     if [[ "${SV_VERSION}" == "latest" ]]; then
         local json tag
-        json="$(github_release_json)" || {
+        json="$(github_release_json "")" || {
             echo "The release cannot be obtained." >&2
             exit 1
         }

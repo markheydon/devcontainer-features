@@ -11,6 +11,8 @@ shellcheck src/solo-vault/install.sh
 ./scripts/test-features.sh solo-vault mcr.microsoft.com/devcontainers/base:ubuntu
 ```
 
-Feature tests download a finished GitHub Release (about 77 MB on linux-x64 when `version` is `latest`). Pin `version` to a semver in `devcontainer.json` to exercise fixture mode locally without relying on `releases/latest` drift.
+Feature tests download a finished GitHub Release (about 77 MB on linux-x64 when `version` is `latest`). On `mcr.microsoft.com/devcontainers/base:ubuntu`, CI also runs scenario `install_pinned_version` (semver pin / fixture mode).
 
-Assertions: [test/solo-vault/test.sh](../../test/solo-vault/test.sh).
+The maintainable pin lives in [test/solo-vault/sync-target-version.txt](../../test/solo-vault/sync-target-version.txt). Keep it aligned with `version` in [test/solo-vault/scenarios.json](../../test/solo-vault/scenarios.json) and post-publish job `test-solo-vault-pin` in [test.yml](../../.github/workflows/test.yml). When adding releases, pick a finished semver that remains on GitHub Releases.
+
+Assertions: [test/solo-vault/test.sh](../../test/solo-vault/test.sh) (`latest`) and [test/solo-vault/install_pinned_version.sh](../../test/solo-vault/install_pinned_version.sh) (pinned).

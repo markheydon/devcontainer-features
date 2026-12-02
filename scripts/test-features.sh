@@ -137,9 +137,14 @@ run_combo() {
     cli_quiet=(-q)
   fi
 
+  local -a scenario_skip=(--skip-scenarios)
+  if [[ "${feature}" == "solo-vault" && "${base_image}" == "mcr.microsoft.com/devcontainers/base:ubuntu" ]]; then
+    scenario_skip=()
+  fi
+
   set +e
   devcontainer features test \
-    --skip-scenarios \
+    "${scenario_skip[@]}" \
     --skip-duplicated \
     "${cli_quiet[@]}" \
     -f "${feature}" \
