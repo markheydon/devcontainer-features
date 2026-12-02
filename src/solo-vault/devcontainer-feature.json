@@ -2,7 +2,7 @@
   "id": "solo-vault",
   "version": "1.0.0",
   "name": "Solo Vault",
-  "description": "Installs the published sv CLI from GitHub Releases into the container user's ~/.local/bin for Azure Key Vault developer secrets (sv run).",
+  "description": "Installs the published sv CLI into the container user's ~/.local/bin. sv run needs Azure CLI (az), which is not installed by this feature—add the azure-cli feature separately.",
   "documentationURL": "https://markheydon.github.io/devcontainer-features/features/solo-vault/",
   "installsAfter": [
     "ghcr.io/devcontainers/features/common-utils",

@@ -16,7 +16,7 @@ Proposed | **Accepted** | Rejected | Superseded | Deprecated
 
 ## Context
 
-`dev-agent-tools`, `spec-kit`, and `aspire-cli` assume a Debian-family image with `apt`, curl's CA certificates where they download files, and usually a non-root user with passwordless `sudo` and a writable home. The official [common-utils](https://github.com/devcontainers/features/tree/main/src/common-utils) feature provides that baseline on plain images such as `ubuntu:24.04`. Official Microsoft dev container images (`mcr.microsoft.com/devcontainers/base`, `dotnet`, `python`, and similar) are already built with common-utils applied. Listing it again adds a feature layer and can fail when a consumer forces UID or GID 1000 onto an image that already created the user.
+`dev-agent-tools`, `spec-kit`, `aspire-cli`, and `solo-vault` assume a Debian-family image with `apt`, curl's CA certificates where they download files, and usually a non-root user with passwordless `sudo` and a writable home. The official [common-utils](https://github.com/devcontainers/features/tree/main/src/common-utils) feature provides that baseline on plain images such as `ubuntu:24.04`. Official Microsoft dev container images (`mcr.microsoft.com/devcontainers/base`, `dotnet`, `python`, and similar) are already built with common-utils applied. Listing it again adds a feature layer and can fail when a consumer forces UID or GID 1000 onto an image that already created the user.
 
 The Dev Containers CLI treats `installsAfter` as a soft dependency: if the named feature is absent from the `features` block, install order still resolves and this feature still installs. G3 prefers composing common-utils to reimplementing user setup inside every `install.sh`.
 

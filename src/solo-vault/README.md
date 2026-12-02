@@ -1,8 +1,20 @@
 # Solo Vault feature
 
-Installs the published [Solo Vault](https://github.com/markheydon/solo-vault) `sv` CLI into the container user's `~/.local/bin` using the official release install scripts.
+Installs the published [Solo Vault](https://github.com/markheydon/solo-vault) `sv` CLI into the container user's `~/.local/bin` using the official release install scripts. **`sv run` needs Azure CLI (`az`)**, which this install script does **not** add—consumers use the [azure-cli](https://github.com/devcontainers/features/tree/main/src/azure-cli) feature or another approved install path.
 
 **Consumer reference:** [solo-vault on the docs site](https://markheydon.github.io/devcontainer-features/features/solo-vault/).
+
+## What gets installed
+
+| Component | Location |
+|-----------|----------|
+| **`sv`** | `~/.local/bin/sv` (container user, typically `vscode`) |
+| **Install receipt** | `~/.local/share/solo-vault/install-receipt.txt` |
+| **Uninstall script copy** | `~/.local/share/solo-vault/uninstall-sv.sh` |
+| **PATH** | `/etc/profile.d/solo-vault.sh` and a marked block in the user's `.bashrc` / `.profile` |
+| **Prerequisites report** | `/usr/local/share/solo-vault/prerequisites.txt` |
+
+`apt`: `ca-certificates`, `curl`, `python3-minimal` (release metadata and install scripts only).
 
 ## Testing
 

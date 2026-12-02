@@ -2,7 +2,13 @@
 
 Installs the published **`sv`** CLI from [Solo Vault](https://github.com/markheydon/solo-vault) GitHub Releases into the container user's `~/.local/bin`. Use **`sv run`** with a committed `solo-vault.json` manifest so secret values reach a child process only (not the shell).
 
-This feature does **not** install the Azure CLI, the .NET SDK, or sign you in to Azure. It follows the [official Linux install contract](https://github.com/markheydon/solo-vault/blob/main/docs/how-to/install-sv.md): checksum-verified release assets, user-local binary, and a post-install note when runtime prerequisites are missing.
+This feature installs **`sv` only**. It follows the [official Linux install contract](https://github.com/markheydon/solo-vault/blob/main/docs/how-to/install-sv.md): checksum-verified release assets, user-local binary, and a post-install note when runtime prerequisites are missing.
+
+## Azure CLI (`az`) — not included
+
+**`sv --version`** works after this feature installs. **`sv run`** (the usual Key Vault workflow) needs the Azure CLI command **`az`** on `PATH` and a successful **`az login`** in the **running** container.
+
+This feature **does not** install `az`, the .NET SDK, Azure credentials, or sign you in to Azure. Add the official [azure-cli](https://github.com/devcontainers/features/tree/main/src/azure-cli) dev container feature (or another supported way to install the Azure CLI) when you need Key Vault access. Metadata lists `azure-cli` under `installsAfter` for **ordering only** when both features appear in your `features` block—it does **not** pull Azure CLI in automatically.
 
 **GHCR:** `ghcr.io/markheydon/devcontainer-features/solo-vault:1`
 
@@ -16,7 +22,9 @@ This feature does **not** install the Azure CLI, the .NET SDK, or sign you in to
 | **PATH** | `/etc/profile.d/solo-vault.sh` and a marked block in the user's `.bashrc` / `.profile` |
 | **Prerequisites report** | `/usr/local/share/solo-vault/prerequisites.txt` (also printed at install time) |
 
-`apt`: `ca-certificates`, `curl`, `python3-minimal` (release metadata and scripts only).
+`apt`: `ca-certificates`, `curl`, `python3-minimal` (release metadata and scripts only). **Not installed:** Azure CLI (`az`), .NET SDK, or Azure sign-in.
+
+`apt` packages exist only to download and run the official release install scripts—they are not a substitute for `az`.
 
 ## Options
 
@@ -28,7 +36,36 @@ Pinned semver uses the same official install scripts with `SV_INSTALL_FIXTURE` s
 
 ## Example `devcontainer.json`
 
-**Recommended with Azure CLI** (for `sv run` and Key Vault reads):
+**Microsoft dev container base (recommended):** images such as `mcr.microsoft.com/devcontainers/base:ubuntu` already include [common-utils](https://github.com/devcontainers/features/tree/main/src/common-utils); do not list it again.
+
+```json
+{
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/markheydon/devcontainer-features/solo-vault:1": {
+      "version": "latest"
+    }
+  }
+}
+```
+
+Pin `version` to a finished semver (for example `"1.0.0"`) when you need reproducible image builds instead of `latest`.
+
+This snippet installs and verifies `sv` only. For `sv run`, use the **With Azure CLI** example below (or add `ghcr.io/devcontainers/features/azure-cli:1` yourself).
+
+**Plain or minimal base:** when your image does not already provide common-utils, add it so `installsAfter` ordering is explicit:
+
+```json
+{
+  "image": "ubuntu:24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {},
+    "ghcr.io/markheydon/devcontainer-features/solo-vault:1": {}
+  }
+}
+```
+
+**With Azure CLI** (for `sv run` and Key Vault reads), on a Microsoft .NET dev container image:
 
 ```json
 {
@@ -38,17 +75,6 @@ Pinned semver uses the same official install scripts with `SV_INSTALL_FIXTURE` s
     "ghcr.io/markheydon/devcontainer-features/solo-vault:1": {
       "version": "latest"
     }
-  }
-}
-```
-
-**Microsoft dev container base:** images such as `mcr.microsoft.com/devcontainers/dotnet:latest` already include [common-utils](https://github.com/devcontainers/features/tree/main/src/common-utils); do not list it again unless you are on a plain base image.
-
-```json
-{
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
-  "features": {
-    "ghcr.io/markheydon/devcontainer-features/solo-vault:1": {}
   }
 }
 ```
@@ -89,12 +115,25 @@ Official install and removal steps for hosts and containers: [Install sv](https:
 
 ## Dependencies
 
-Metadata sets `installsAfter` [common-utils](https://github.com/devcontainers/features/tree/main/src/common-utils) and [azure-cli](https://github.com/devcontainers/features/tree/main/src/azure-cli). Both are **soft** dependencies: the Dev Containers CLI orders them when they appear in your `features` block; if you omit them, `solo-vault` still installs.
+Metadata sets `installsAfter` [common-utils](https://github.com/devcontainers/features/tree/main/src/common-utils) and [azure-cli](https://github.com/devcontainers/features/tree/main/src/azure-cli). Both are **soft** dependencies: the Dev Containers CLI orders them when they appear in your `features` block; if you omit them, `solo-vault` still installs—and **azure-cli is never installed unless you list it**.
 
-On Microsoft dev container bases, omit common-utils. List Azure CLI when you want `sv run` without extra setup. See [Common-utils dependency](../guides/common-utils.md).
+List `ghcr.io/devcontainers/features/azure-cli:1` when you want `sv run` against Key Vault. On Microsoft dev container bases, omit common-utils. See [Common-utils dependency](../guides/common-utils.md).
 
-## Further reading
+## Caveats
+
+- **`sv run` requires `az`**, which this feature does not install. Expect install to succeed while the prerequisites report shows `az=missing` until you add Azure CLI.
+- Intended for **Debian-family** images with `apt`, `curl`, and a non-root dev user with a writable home (typical Microsoft dev container images). The install script uses `_REMOTE_USER` when set, otherwise `vscode`, then `node`.
+- Release binaries are published for **linux x64 and arm64** only; other CPU architectures fail at install time.
+- Image build downloads the chosen GitHub release assets (on the order of tens of megabytes for `latest`). Allow time and network on first build.
+- The CLI lives under the container user's home; persist that home volume if you expect upgrades across rebuilds without reinstalling `sv`.
+
+## Common-utils
+
+On Microsoft dev container bases, omit common-utils. On plain Ubuntu images, add `ghcr.io/devcontainers/features/common-utils:2` before solo-vault. See [Common-utils dependency](../guides/common-utils.md).
+
+## Source and contributing
 
 - [Source on GitHub](https://github.com/markheydon/devcontainer-features/tree/main/src/solo-vault)
 - [Solo Vault product docs](https://markheydon.me.uk/solo-vault/)
 - [Report an issue](https://github.com/markheydon/devcontainer-features/issues)
+- [Contributing](../contributing.md)

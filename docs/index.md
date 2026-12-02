@@ -30,7 +30,7 @@ See [Getting started](guides/getting-started.md) for a fuller walkthrough.
 | [Dev Agent Tools](features/dev-agent-tools.md) | CLI tools and shell defaults for agent-assisted development |
 | [Spec Kit](features/spec-kit.md) | uv, Python when needed, and the Specify CLI for GitHub Spec Kit |
 | [Aspire CLI](features/aspire-cli.md) | User-scoped Aspire CLI via the official installer, optional bundle setup, and repo SDK sync on create |
-| [Solo Vault](features/solo-vault.md) | Published `sv` CLI for Azure Key Vault developer secrets (`sv run`) |
+| [Solo Vault](features/solo-vault.md) | Published `sv` CLI for Key Vault secrets via `sv run` (requires `az`; Azure CLI is a separate feature) |
 
 ## Repository
 
