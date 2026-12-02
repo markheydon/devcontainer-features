@@ -1,0 +1,30 @@
+# Solo Vault feature
+
+Installs the published [Solo Vault](https://github.com/markheydon/solo-vault) `sv` CLI into the container user's `~/.local/bin` using the official release install scripts. **`sv run` needs Azure CLI (`az`)**, which this install script does **not** add—consumers use the [azure-cli](https://github.com/devcontainers/features/tree/main/src/azure-cli) feature or another approved install path.
+
+**Consumer reference:** [solo-vault on the docs site](https://markheydon.github.io/devcontainer-features/features/solo-vault/).
+
+## What gets installed
+
+| Component | Location |
+|-----------|----------|
+| **`sv`** | `~/.local/bin/sv` (container user, typically `vscode`) |
+| **Install receipt** | `~/.local/share/solo-vault/install-receipt.txt` |
+| **Uninstall script copy** | `~/.local/share/solo-vault/uninstall-sv.sh` |
+| **PATH** | `/etc/profile.d/solo-vault.sh` and a marked block in the user's `.bashrc` / `.profile` |
+| **Prerequisites report** | `/usr/local/share/solo-vault/prerequisites.txt` |
+
+`apt`: `ca-certificates`, `curl`, `python3-minimal` (release metadata and install scripts only).
+
+## Testing
+
+```bash
+shellcheck src/solo-vault/install.sh
+./scripts/test-features.sh solo-vault mcr.microsoft.com/devcontainers/base:ubuntu
+```
+
+Feature tests download a finished GitHub Release (about 77 MB on linux-x64 when `version` is `latest`). On `mcr.microsoft.com/devcontainers/base:ubuntu`, CI also runs scenario `install_pinned_version` (semver pin / fixture mode).
+
+The maintainable pin lives in [test/solo-vault/sync-target-version.txt](../../test/solo-vault/sync-target-version.txt). Keep it aligned with `version` in [test/solo-vault/scenarios.json](../../test/solo-vault/scenarios.json) and post-publish job `test-solo-vault-pin` in [test.yml](../../.github/workflows/test.yml). When adding releases, pick a finished semver that remains on GitHub Releases.
+
+Assertions: [test/solo-vault/test.sh](../../test/solo-vault/test.sh) (`latest`) and [test/solo-vault/install_pinned_version.sh](../../test/solo-vault/install_pinned_version.sh) (pinned).
