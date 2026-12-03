@@ -80,6 +80,6 @@ When install behaviour changes:
 - Extend assertions in `test/<feature-id>/test.sh` and keep post-publish smoke jobs in [test.yml](.github/workflows/test.yml) in sync.
 - For **spec-kit** postCreate sync, keep [test/spec-kit/sync-target-version.txt](test/spec-kit/sync-target-version.txt) valid for downgrade sync tests (documented in [src/spec-kit/README.md](src/spec-kit/README.md#testing)).
 - For **aspire-cli** postCreate sync, keep [test/aspire-cli/sync-target-version.txt](test/aspire-cli/sync-target-version.txt) valid for version sync tests (documented in [src/aspire-cli/README.md](src/aspire-cli/README.md#testing)).
-- For **solo-vault** pinned install, keep [test/solo-vault/sync-target-version.txt](test/solo-vault/sync-target-version.txt) aligned with [test/solo-vault/scenarios.json](test/solo-vault/scenarios.json) and `test-solo-vault-pin` in [test.yml](.github/workflows/test.yml) (documented in [src/solo-vault/README.md](src/solo-vault/README.md#testing)).
+- For **solo-dev-vault** pinned install, keep [test/solo-dev-vault/sync-target-version.txt](test/solo-dev-vault/sync-target-version.txt) aligned with [test/solo-dev-vault/scenarios.json](test/solo-dev-vault/scenarios.json) and `test-solo-dev-vault-pin` in [test.yml](.github/workflows/test.yml) (documented in [src/solo-dev-vault/README.md](src/solo-dev-vault/README.md#testing)).
 
 All agent-authored pull requests require human review before merge.

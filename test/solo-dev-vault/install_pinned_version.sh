@@ -9,8 +9,8 @@ if [[ ! -f "${pin_file}" ]]; then
 fi
 expected_pin="$(tr -d '[:space:]' < "${pin_file}")"
 
-PREREQUISITES_FILE="/usr/local/share/solo-vault/prerequisites.txt"
-PROFILE_SNIPPET="/etc/profile.d/solo-vault.sh"
+PREREQUISITES_FILE="/usr/local/share/solo-dev-vault/prerequisites.txt"
+PROFILE_SNIPPET="/etc/profile.d/solo-dev-vault.sh"
 
 check() {
   local label="$1"
@@ -53,7 +53,7 @@ assert_sv_version_line() {
 user="$(container_user)"
 home="$(user_home_for "${user}")"
 sv_bin="${home}/.local/bin/sv"
-receipt="${home}/.local/share/solo-vault/install-receipt.txt"
+receipt="${home}/.local/share/solo-dev-vault/install-receipt.txt"
 
 check "sv binary exists for ${user}" test -x "${sv_bin}"
 check "sv not in /usr/local/bin" test ! -e /usr/local/bin/sv
@@ -68,7 +68,7 @@ fi
 check "sv --version matches pin ${expected_pin}" assert_sv_version_line "${version_line}" "${expected_pin}"
 echo "  ${version_line}"
 
-check "install receipt" grep -q '^product=solo-vault$' "${receipt}"
+check "install receipt" grep -q '^product=solo-dev-vault$' "${receipt}"
 check "receipt binary path" grep -q "^binary=${sv_bin}$" "${receipt}"
 
 check "profile.d snippet" test -f "${PROFILE_SNIPPET}"
