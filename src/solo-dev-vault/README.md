@@ -29,4 +29,6 @@ Feature tests download a finished GitHub Release (about 77 MB on linux-x64 when 
 
 The maintainable pin lives in [test/solo-dev-vault/sync-target-version.txt](../../test/solo-dev-vault/sync-target-version.txt). Keep it aligned with `version` in [test/solo-dev-vault/scenarios.json](../../test/solo-dev-vault/scenarios.json) and post-publish job `test-solo-dev-vault-pin` in [test.yml](../../.github/workflows/test.yml). When adding releases, pick a finished semver that remains on GitHub Releases.
 
+Post-publish smoke also runs `test-solo-dev-vault-legacy-id` against `ghcr.io/.../solo-vault:latest` so the `legacyIds` alias stays installable.
+
 Assertions: [test/solo-dev-vault/test.sh](../../test/solo-dev-vault/test.sh) (`latest`) and [test/solo-dev-vault/install_pinned_version.sh](../../test/solo-dev-vault/install_pinned_version.sh) (pinned).

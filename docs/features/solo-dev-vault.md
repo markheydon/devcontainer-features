@@ -1,6 +1,6 @@
 # Solo Dev Vault
 
-Installs the published **`sv`** CLI from [Solo Dev Vault](https://github.com/markheydon/solo-dev-vault) GitHub Releases into the container user's `~/.local/bin`. Use **`sv run`** with a committed `solo-vault.json` manifest so secret values reach a child process only (not the shell).
+Installs the published **`sv`** CLI from [Solo Dev Vault](https://github.com/markheydon/solo-dev-vault) GitHub Releases into the container user's `~/.local/bin`. Use **`sv run`** with a committed `solo-vault.json` manifest so secret values reach a child process only (not the shell). The legacy GHCR id `solo-vault` still publishes for backward compatibility—prefer **`solo-dev-vault`** in new `devcontainer.json` files.
 
 This feature installs **`sv` only**. It follows the [official Linux install contract](https://github.com/markheydon/solo-dev-vault/blob/main/docs/how-to/install-sv.md): checksum-verified release assets, user-local binary, and a post-install note when runtime prerequisites are missing.
 
@@ -138,10 +138,6 @@ List `ghcr.io/devcontainers/features/azure-cli:1` when you want `sv run` against
 - Release binaries are published for **linux x64 and arm64** only; other CPU architectures fail at install time.
 - Image build downloads the chosen GitHub release assets (on the order of tens of megabytes for `latest`). Allow time and network on first build.
 - The CLI lives under the container user's home; persist that home volume if you expect upgrades across rebuilds without reinstalling `sv`.
-
-## Common-utils
-
-On Microsoft dev container bases, omit common-utils. On plain Ubuntu images, add `ghcr.io/devcontainers/features/common-utils:2` before solo-dev-vault. See [Common-utils dependency](../guides/common-utils.md).
 
 ## Source and contributing
 
