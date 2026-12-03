@@ -12,6 +12,8 @@ Metadata includes a `legacyIds` array listing previous feature ids. When publish
 |---------|------|
 | `dev-agent-tools` | Canonical id — use in new projects |
 | `copilot-likes` | Legacy id — still updated; not related to the GitHub Copilot product |
+| `solo-dev-vault` | Canonical id — use in new projects |
+| `solo-vault` | Legacy id — still updated; same install as `solo-dev-vault` |
 
 ## Why migrate off legacy ids
 

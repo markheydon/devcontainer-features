@@ -138,7 +138,7 @@ run_combo() {
   fi
 
   local -a scenario_skip=(--skip-scenarios)
-  if [[ "${feature}" == "solo-vault" && "${base_image}" == "mcr.microsoft.com/devcontainers/base:ubuntu" ]]; then
+  if [[ "${feature}" == "solo-dev-vault" && "${base_image}" == "mcr.microsoft.com/devcontainers/base:ubuntu" ]]; then
     scenario_skip=()
   fi
 

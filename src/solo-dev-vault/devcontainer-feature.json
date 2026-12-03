@@ -1,0 +1,21 @@
+{
+  "id": "solo-dev-vault",
+  "version": "1.1.0",
+  "name": "Solo Dev Vault",
+  "description": "Installs the published Solo Dev Vault sv CLI into the container user's ~/.local/bin. sv run needs Azure CLI (az), which is not installed by this feature—add the azure-cli feature separately.",
+  "documentationURL": "https://markheydon.github.io/devcontainer-features/features/solo-dev-vault/",
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils",
+    "ghcr.io/devcontainers/features/azure-cli"
+  ],
+  "legacyIds": [
+    "solo-vault"
+  ],
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "latest",
+      "description": "sv release to install. Use latest for the current finished GitHub release, or a semver such as 1.0.1 to pin that tag (not previews)."
+    }
+  }
+}

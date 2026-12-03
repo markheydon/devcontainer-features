@@ -34,7 +34,7 @@ nav:
       - Dev Agent Tools: features/dev-agent-tools.md
       - Spec Kit: features/spec-kit.md
       - Aspire CLI: features/aspire-cli.md
-      - Solo Vault: features/solo-vault.md
+      - Solo Dev Vault: features/solo-dev-vault.md
   - Contributing: contributing.md
 
 markdown_extensions:

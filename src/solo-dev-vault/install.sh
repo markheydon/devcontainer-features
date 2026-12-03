@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SOLO_VAULT_SHARE="/usr/local/share/solo-vault"
-PREREQUISITES_FILE="${SOLO_VAULT_SHARE}/prerequisites.txt"
-GITHUB_REPO="markheydon/solo-vault"
-PROFILE_SNIPPET_MARKER="# solo-vault devcontainer feature"
+SOLO_DEV_VAULT_SHARE="/usr/local/share/solo-dev-vault"
+PREREQUISITES_FILE="${SOLO_DEV_VAULT_SHARE}/prerequisites.txt"
+GITHUB_REPO="markheydon/solo-dev-vault"
+PROFILE_SNIPPET_MARKER="# solo-dev-vault devcontainer feature"
+LEGACY_PROFILE_SNIPPET_MARKER="# solo-vault devcontainer feature"
 
-echo "Installing Solo Vault (sv)..."
+echo "Installing Solo Dev Vault (sv)..."
 
 export DEBIAN_FRONTEND=noninteractive
 
@@ -90,7 +91,7 @@ fetch_url() {
 reject_preview_version() {
     local v="$1"
     if [[ "${v}" == *-* ]]; then
-        echo "solo-vault: preview or draft versions are not supported. Use latest or a finished semver." >&2
+        echo "solo-dev-vault: preview or draft versions are not supported. Use latest or a finished semver." >&2
         exit 1
     fi
 }
@@ -100,7 +101,7 @@ normalize_pin_to_tag() {
     v="${v#v}"
     reject_preview_version "${v}"
     if [[ ! "${v}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-        echo "solo-vault: version must be latest or a finished semver (for example 1.0.0)." >&2
+        echo "solo-dev-vault: version must be latest or a finished semver (for example 1.0.1)." >&2
         exit 1
     fi
     printf 'v%s' "${v}"
@@ -170,8 +171,9 @@ remove_stale_system_sv() {
 }
 
 write_system_profile() {
-    tee /etc/profile.d/solo-vault.sh >/dev/null <<'EOF'
-# solo-vault devcontainer feature
+    rm -f /etc/profile.d/solo-vault.sh
+    tee /etc/profile.d/solo-dev-vault.sh >/dev/null <<'EOF'
+# solo-dev-vault devcontainer feature
 if [ -n "${HOME:-}" ] && [ -d "${HOME}/.local/bin" ]; then
   case ":${PATH}:" in
     *":${HOME}/.local/bin:"*) ;;
@@ -179,15 +181,15 @@ if [ -n "${HOME:-}" ] && [ -d "${HOME}/.local/bin" ]; then
   esac
 fi
 EOF
-    chmod 644 /etc/profile.d/solo-vault.sh
+    chmod 644 /etc/profile.d/solo-dev-vault.sh
 }
 
-remove_old_solo_vault_snippet() {
+remove_old_feature_shell_snippet() {
     local rc="$1"
     local tmp
     tmp="$(mktemp)"
-    awk -v marker="${PROFILE_SNIPPET_MARKER}" '
-        $0 == marker { inblock=1; next }
+    awk -v m1="${LEGACY_PROFILE_SNIPPET_MARKER}" -v m2="${PROFILE_SNIPPET_MARKER}" '
+        $0 == m1 || $0 == m2 { inblock=1; next }
         inblock && /^export PATH=.*\.local\/bin:/ { inblock=0; next }
         inblock { next }
         { print }
@@ -205,8 +207,9 @@ export PATH=\"\${HOME}/.local/bin:\${PATH}\""
         if [[ ! -f "${rc}" ]]; then
             touch "${rc}"
         fi
-        if grep -Fq "${PROFILE_SNIPPET_MARKER}" "${rc}"; then
-            remove_old_solo_vault_snippet "${rc}"
+        if grep -Fq "${PROFILE_SNIPPET_MARKER}" "${rc}" \
+            || grep -Fq "${LEGACY_PROFILE_SNIPPET_MARKER}" "${rc}"; then
+            remove_old_feature_shell_snippet "${rc}"
         fi
         printf '\n%s\n' "${snippet}" >>"${rc}"
     done
@@ -235,9 +238,9 @@ run_official_install() {
 }
 
 write_prerequisites_report() {
-    mkdir -p "${SOLO_VAULT_SHARE}"
+    mkdir -p "${SOLO_DEV_VAULT_SHARE}"
     {
-        echo "# Solo Vault runtime prerequisites (not install failures)"
+        echo "# Solo Dev Vault runtime prerequisites (not install failures)"
         if command -v az >/dev/null 2>&1; then
             echo "az=present"
             echo "Azure CLI is on PATH. Run az login in the running container before sv run."
@@ -251,7 +254,7 @@ write_prerequisites_report() {
 }
 
 release_tag="$(resolve_release_tag)"
-script_workspace="${SOLO_VAULT_SHARE}/install-scripts"
+script_workspace="${SOLO_DEV_VAULT_SHARE}/install-scripts"
 fixture_workspace=""
 mkdir -p "${script_workspace}"
 chmod 755 "${script_workspace}"
@@ -262,7 +265,7 @@ download_install_scripts "${release_tag}" "${script_workspace}"
 use_fixture=0
 if [[ "${SV_VERSION}" != "latest" ]]; then
     use_fixture=1
-    fixture_workspace="${SOLO_VAULT_SHARE}/release-fixture"
+    fixture_workspace="${SOLO_DEV_VAULT_SHARE}/release-fixture"
     rm -rf "${fixture_workspace}"
     mkdir -p "${fixture_workspace}"
     chmod 755 "${fixture_workspace}"
@@ -293,7 +296,7 @@ fi
 
 sv_bin="${user_home}/.local/bin/sv"
 if [[ ! -x "${sv_bin}" ]]; then
-    echo "solo-vault: install finished but ${sv_bin} is not executable." >&2
+    echo "solo-dev-vault: install finished but ${sv_bin} is not executable." >&2
     exit 1
 fi
 
@@ -303,4 +306,4 @@ run_as_user "${target_user}" env HOME="${user_home}" PATH="${user_home}/.local/b
 echo ""
 write_prerequisites_report
 
-echo "Solo Vault (sv) installed."
+echo "Solo Dev Vault (sv) installed."

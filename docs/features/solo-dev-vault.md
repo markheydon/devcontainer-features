@@ -1,8 +1,8 @@
-# Solo Vault
+# Solo Dev Vault
 
-Installs the published **`sv`** CLI from [Solo Vault](https://github.com/markheydon/solo-vault) GitHub Releases into the container user's `~/.local/bin`. Use **`sv run`** with a committed `solo-vault.json` manifest so secret values reach a child process only (not the shell).
+Installs the published **`sv`** CLI from [Solo Dev Vault](https://github.com/markheydon/solo-dev-vault) GitHub Releases into the container user's `~/.local/bin`. Use **`sv run`** with a committed `solo-vault.json` manifest so secret values reach a child process only (not the shell).
 
-This feature installs **`sv` only**. It follows the [official Linux install contract](https://github.com/markheydon/solo-vault/blob/main/docs/how-to/install-sv.md): checksum-verified release assets, user-local binary, and a post-install note when runtime prerequisites are missing.
+This feature installs **`sv` only**. It follows the [official Linux install contract](https://github.com/markheydon/solo-dev-vault/blob/main/docs/how-to/install-sv.md): checksum-verified release assets, user-local binary, and a post-install note when runtime prerequisites are missing.
 
 ## Azure CLI (`az`) — not included
 
@@ -10,17 +10,17 @@ This feature installs **`sv` only**. It follows the [official Linux install cont
 
 This feature **does not** install `az`, the .NET SDK, Azure credentials, or sign you in to Azure. Add the official [azure-cli](https://github.com/devcontainers/features/tree/main/src/azure-cli) dev container feature (or another supported way to install the Azure CLI) when you need Key Vault access. Metadata lists `azure-cli` under `installsAfter` for **ordering only** when both features appear in your `features` block—it does **not** pull Azure CLI in automatically.
 
-**GHCR:** `ghcr.io/markheydon/devcontainer-features/solo-vault:1`
+**GHCR:** `ghcr.io/markheydon/devcontainer-features/solo-dev-vault:1`
 
 ## What gets installed
 
 | Component | Location |
 |-----------|----------|
 | **`sv`** | `~/.local/bin/sv` (container user, typically `vscode`) |
-| **Install receipt** | `~/.local/share/solo-vault/install-receipt.txt` |
-| **Uninstall script copy** | `~/.local/share/solo-vault/uninstall-sv.sh` |
-| **PATH** | `/etc/profile.d/solo-vault.sh` and a marked block in the user's `.bashrc` / `.profile` |
-| **Prerequisites report** | `/usr/local/share/solo-vault/prerequisites.txt` (also printed at install time) |
+| **Install receipt** | `~/.local/share/solo-dev-vault/install-receipt.txt` |
+| **Uninstall script copy** | `~/.local/share/solo-dev-vault/uninstall-sv.sh` |
+| **PATH** | `/etc/profile.d/solo-dev-vault.sh` and a marked block in the user's `.bashrc` / `.profile` |
+| **Prerequisites report** | `/usr/local/share/solo-dev-vault/prerequisites.txt` (also printed at install time) |
 
 `apt`: `ca-certificates`, `curl`, `python3-minimal` (release metadata and scripts only). **Not installed:** Azure CLI (`az`), .NET SDK, or Azure sign-in.
 
@@ -30,7 +30,7 @@ This feature **does not** install `az`, the .NET SDK, Azure credentials, or sign
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `version` | `latest` | Finished GitHub release to install. Use `latest` for the current finished release, or a semver such as `1.0.0` to pin that tag. Previews and drafts are rejected. |
+| `version` | `latest` | Finished GitHub release to install. Use `latest` for the current finished release, or a semver such as `1.0.1` to pin that tag. Previews and drafts are rejected. |
 
 Pinned semver uses the same official install scripts with `SV_INSTALL_FIXTURE` so the chosen tag's assets are used instead of `releases/latest`.
 
@@ -42,14 +42,22 @@ Pinned semver uses the same official install scripts with `SV_INSTALL_FIXTURE` s
 {
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "features": {
-    "ghcr.io/markheydon/devcontainer-features/solo-vault:1": {
+    "ghcr.io/markheydon/devcontainer-features/solo-dev-vault:1": {
       "version": "latest"
     }
   }
 }
 ```
 
-Pin `version` to a finished semver (for example `"1.0.0"`) when you need reproducible image builds instead of `latest`.
+**Legacy id** (still updated via `legacyIds` when published from this repository):
+
+```json
+"ghcr.io/markheydon/devcontainer-features/solo-vault:1": {}
+```
+
+Migrate to `solo-dev-vault` when convenient. See [Legacy feature ids](../guides/legacy-feature-ids.md).
+
+Pin `version` to a finished semver (for example `"1.0.1"`) when you need reproducible image builds instead of `latest`.
 
 This snippet installs and verifies `sv` only. For `sv run`, use the **With Azure CLI** example below (or add `ghcr.io/devcontainers/features/azure-cli:1` yourself).
 
@@ -60,7 +68,7 @@ This snippet installs and verifies `sv` only. For `sv run`, use the **With Azure
   "image": "ubuntu:24.04",
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {},
-    "ghcr.io/markheydon/devcontainer-features/solo-vault:1": {}
+    "ghcr.io/markheydon/devcontainer-features/solo-dev-vault:1": {}
   }
 }
 ```
@@ -72,7 +80,7 @@ This snippet installs and verifies `sv` only. For `sv run`, use the **With Azure
   "image": "mcr.microsoft.com/devcontainers/dotnet:10.0",
   "features": {
     "ghcr.io/devcontainers/features/azure-cli:1": {},
-    "ghcr.io/markheydon/devcontainer-features/solo-vault:1": {
+    "ghcr.io/markheydon/devcontainer-features/solo-dev-vault:1": {
       "version": "latest"
     }
   }
@@ -88,13 +96,13 @@ After `sv` installs, the feature writes and prints a short report:
 - **`az=missing`:** add the official Azure CLI feature (or another approved install path) before `sv run`.
 - **`az=present`:** run **`az login`** in the running container when you need to read secrets. The feature does not sign in at image build time.
 
-This matches Solo Vault's product boundary: install success does not require Azure CLI, but `sv run` does.
+This matches Solo Dev Vault's product boundary: install success does not require Azure CLI, but `sv run` does.
 
 ## Container environment
 
 The CLI lives under the container user's home, not `/usr/local/bin`. Feature metadata cannot set `containerEnv` paths that depend on that home directory—the devcontainers spec does not expand `_REMOTE_USER_HOME` in `devcontainer-feature.json` ([devcontainers/cli#391](https://github.com/devcontainers/cli/issues/391)).
 
-Login and interactive bash shells pick up `~/.local/bin` from `/etc/profile.d/solo-vault.sh` and the user's shell snippets.
+Login and interactive bash shells pick up `~/.local/bin` from `/etc/profile.d/solo-dev-vault.sh` and the user's shell snippets.
 
 For **VS Code tasks** or other processes that do not run a login shell, add `remoteEnv`:
 
@@ -108,16 +116,20 @@ For **VS Code tasks** or other processes that do not run a login shell, add `rem
 
 1. Rebuild or create the container with this feature (and Azure CLI if you use Key Vault).
 2. Open a **new terminal** (or use `remoteEnv` as above) and run `sv --version`.
-3. Add `solo-vault.json` to your project (see [Solo Vault repository manifest](https://github.com/markheydon/solo-vault/blob/main/docs/reference/repository-manifest.md)).
+3. Add `solo-vault.json` to your project (see [Solo Dev Vault repository manifest](https://github.com/markheydon/solo-dev-vault/blob/main/docs/reference/repository-manifest.md)).
 4. Run `az login`, then `sv run <your command>` from the directory that contains the manifest.
 
-Official install and removal steps for hosts and containers: [Install sv](https://github.com/markheydon/solo-vault/blob/main/docs/how-to/install-sv.md).
+Official install and removal steps for hosts and containers: [Install sv](https://github.com/markheydon/solo-dev-vault/blob/main/docs/how-to/install-sv.md).
 
 ## Dependencies
 
-Metadata sets `installsAfter` [common-utils](https://github.com/devcontainers/features/tree/main/src/common-utils) and [azure-cli](https://github.com/devcontainers/features/tree/main/src/azure-cli). Both are **soft** dependencies: the Dev Containers CLI orders them when they appear in your `features` block; if you omit them, `solo-vault` still installs—and **azure-cli is never installed unless you list it**.
+Metadata sets `installsAfter` [common-utils](https://github.com/devcontainers/features/tree/main/src/common-utils) and [azure-cli](https://github.com/devcontainers/features/tree/main/src/azure-cli). Both are **soft** dependencies: the Dev Containers CLI orders them when they appear in your `features` block; if you omit them, `solo-dev-vault` still installs—and **azure-cli is never installed unless you list it**.
 
 List `ghcr.io/devcontainers/features/azure-cli:1` when you want `sv run` against Key Vault. On Microsoft dev container bases, omit common-utils. See [Common-utils dependency](../guides/common-utils.md).
+
+## Legacy id
+
+`ghcr.io/markheydon/devcontainer-features/solo-vault:1` remains an alias for this feature. See [Legacy feature ids](../guides/legacy-feature-ids.md).
 
 ## Caveats
 
@@ -129,11 +141,11 @@ List `ghcr.io/devcontainers/features/azure-cli:1` when you want `sv run` against
 
 ## Common-utils
 
-On Microsoft dev container bases, omit common-utils. On plain Ubuntu images, add `ghcr.io/devcontainers/features/common-utils:2` before solo-vault. See [Common-utils dependency](../guides/common-utils.md).
+On Microsoft dev container bases, omit common-utils. On plain Ubuntu images, add `ghcr.io/devcontainers/features/common-utils:2` before solo-dev-vault. See [Common-utils dependency](../guides/common-utils.md).
 
 ## Source and contributing
 
-- [Source on GitHub](https://github.com/markheydon/devcontainer-features/tree/main/src/solo-vault)
-- [Solo Vault product docs](https://markheydon.me.uk/solo-vault/)
+- [Source on GitHub](https://github.com/markheydon/devcontainer-features/tree/main/src/solo-dev-vault)
+- [Solo Dev Vault product docs](https://markheydon.me.uk/solo-dev-vault/)
 - [Report an issue](https://github.com/markheydon/devcontainer-features/issues)
 - [Contributing](../contributing.md)
