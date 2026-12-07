@@ -31,6 +31,7 @@ See [Getting started](guides/getting-started.md) for a fuller walkthrough.
 | [Spec Kit](features/spec-kit.md) | uv, Python when needed, and the Specify CLI for GitHub Spec Kit |
 | [Aspire CLI](features/aspire-cli.md) | User-scoped Aspire CLI via the official installer, optional bundle setup, and repo SDK sync on create |
 | [Solo Dev Vault](features/solo-dev-vault.md) | Published `sv` CLI for Key Vault secrets via `sv run` (requires `az`; Azure CLI is a separate feature) |
+| [Cursor CLI](features/cursor-cli.md) | Official Cursor CLI in the user's home, pinned to the Cursor update channel on image build |
 
 ## Repository
 
