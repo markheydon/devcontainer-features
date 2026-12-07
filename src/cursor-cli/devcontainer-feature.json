@@ -1,0 +1,10 @@
+{
+  "id": "cursor-cli",
+  "version": "1.0.0",
+  "name": "Cursor CLI",
+  "description": "Installs the official Cursor CLI into the container user's home and pins the Cursor update channel so image rebuilds do not switch to the Grok Build unified CLI.",
+  "documentationURL": "https://markheydon.github.io/devcontainer-features/features/cursor-cli/",
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}
