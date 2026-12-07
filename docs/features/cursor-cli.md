@@ -12,8 +12,11 @@ Installs the official **Cursor CLI** ([cursor.com/cli](https://cursor.com/cli)) 
 | **Version payloads** | `~/.local/share/cursor-agent/versions/` |
 | **PATH** | `/etc/profile.d/cursor-cli.sh` and a marked block in the user's `.bashrc` / `.profile` |
 | **Install receipt** | `~/.local/share/cursor-cli/install-receipt.txt` (`channel=cursor`) |
+| **Installer URL record** | `/usr/local/share/cursor-cli/installer-url.txt` |
 
 `apt`: `ca-certificates`, `curl` (to fetch the official install script).
+
+If a previous image or manual step left **`/usr/local/bin/cursor-agent`** (or a `cursor-agent`-targeting **`/usr/local/bin/agent`** symlink) on the image, the feature removes those entries so login shells prefer the user-local install under `~/.local/bin`.
 
 ## Why the channel is pinned
 
@@ -50,7 +53,11 @@ This feature has no `devcontainer.json` options. Update channel is fixed to **cu
 }
 ```
 
+Metadata sets `installsAfter` [common-utils](https://github.com/devcontainers/features/tree/main/src/common-utils) so common-utils runs before this feature when both are in the `features` block.
+
 ## PATH and non-login shells
+
+The CLI lives under the container user's home, not `/usr/local/bin`. Feature metadata cannot set `containerEnv` paths that depend on that home directory — the devcontainers spec does not expand `_REMOTE_USER_HOME` in `devcontainer-feature.json` ([devcontainers/cli#391](https://github.com/devcontainers/cli/issues/391)).
 
 Login and interactive bash shells pick up `~/.local/bin` from `/etc/profile.d/cursor-cli.sh` and the user's shell snippets.
 
@@ -62,7 +69,7 @@ Tasks, some extensions, or `devcontainer exec` without a login shell may not see
 }
 ```
 
-The Dev Containers spec does not expand `_REMOTE_USER_HOME` inside `containerEnv` in all clients; prefer a login shell (`bash -lc 'cursor-agent --version'`) or duplicate the path your image uses for the container user.
+You can omit `remoteEnv` when you only use `cursor-agent` from a login or interactive bash terminal. Otherwise prefer a login shell (`bash -lc 'cursor-agent --version'`) or set `remoteEnv` as above.
 
 ## Platform notes
 
