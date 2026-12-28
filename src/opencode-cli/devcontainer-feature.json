@@ -1,0 +1,10 @@
+{
+  "id": "opencode-cli",
+  "version": "1.0.0",
+  "name": "OpenCode CLI",
+  "description": "Installs the official OpenCode CLI into the container user's ~/.opencode/bin and wires it into login-shell PATH, complementing the Cursor CLI feature.",
+  "documentationURL": "https://markheydon.github.io/devcontainer-features/features/opencode-cli/",
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}
