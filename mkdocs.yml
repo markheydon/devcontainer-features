@@ -36,6 +36,7 @@ nav:
       - Aspire CLI: features/aspire-cli.md
       - Solo Dev Vault: features/solo-dev-vault.md
       - Cursor CLI: features/cursor-cli.md
+      - OpenCode CLI: features/opencode-cli.md
   - Contributing: contributing.md
 
 markdown_extensions:
